@@ -4,9 +4,9 @@ description: "Pitch me a topic from zero, in Simplified Technical English."
 disable-model-invocation: true
 ---
 
-**Pitch me** the topic in the arguments from zero: I know nothing of it yet.
+**Pitch me** the topic I name, or the current topic of the conversation, from zero: I know nothing of it yet. Write the whole pitch in ASD-STE100 Simplified Technical English.
 
 1. Open with context: what the topic is for and where it fits, in two or three sentences.
-2. Explain it in ASD-STE100 Simplified Technical English. When the repo has a `GLOSSARY.md`, use its ubiquitous language (follow `GLOSSARY-MAP.md` to the right one if the repo has more than one).
+2. Explain the core idea and how it works, with one concrete example.
 
-Done when every term in the pitch is plain English, a glossary term, or defined in one sentence where it first appears.
+Done when every term in the pitch is plain English or defined in one sentence where it first appears.
