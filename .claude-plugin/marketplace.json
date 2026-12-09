@@ -1,0 +1,21 @@
+{
+  "name": "kalender-skills",
+  "owner": { "name": "Kalender" },
+  "plugins": [
+    {
+      "name": "chat-skills",
+      "source": "./plugins/chat-skills",
+      "description": "Skills used in the Claude app (Chat/Cowork)"
+    },
+    {
+      "name": "code-skills",
+      "source": "./plugins/code-skills",
+      "description": "Skills used only in Claude Code"
+    },
+    {
+      "name": "shared-skills",
+      "source": "./plugins/shared-skills",
+      "description": "Skills used everywhere"
+    }
+  ]
+}
