@@ -1,6 +1,6 @@
 ---
 name: pitch-me
-description: "Pitch me a topic from zero, in Simplified Technical English."
+description: "Get me familiar with a topic fast, in Simplified Technical English."
 disable-model-invocation: true
 ---
 
