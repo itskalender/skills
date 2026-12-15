@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Council</title>
+<style>
+:root{
+  --bg:#f7f6f3; --bg2:#efede8; --card:#ffffff; --ink:#18181b; --ink2:#3f3f46; --muted:#71717a; --line:#e7e5e0;
+  --win:#15803d; --win-soft:#dcfce7; --lose:#b91c1c; --lose-soft:#fee2e2; --warn:#b45309; --warn-soft:#fef3c7;
+  --accent:#18181b; --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(0,0,0,.12);
+  --radius:18px; --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#0e0e10; --bg2:#151518; --card:#18181c; --ink:#f4f4f5; --ink2:#d4d4d8; --muted:#a1a1aa; --line:#27272a;
+  --win:#4ade80; --win-soft:rgba(74,222,128,.12); --lose:#f87171; --lose-soft:rgba(248,113,113,.12);
+  --warn:#fbbf24; --warn-soft:rgba(251,191,36,.12); --accent:#f4f4f5;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -12px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+
+/* Top bar */
+.bar{position:sticky;top:0;z-index:20;backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:24px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.01em}
+.brand .logo{width:26px;height:26px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px}
+.nav{display:flex;gap:4px;margin-left:8px;overflow-x:auto}
+.nav a{text-decoration:none;color:var(--muted);font-size:14px;padding:6px 10px;border-radius:8px;white-space:nowrap}
+.nav a:hover,.nav a.active{color:var(--ink);background:var(--bg2)}
+.ctrls{margin-left:auto;display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:4px 10px;border-radius:7px;font-size:13px;font-weight:650;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.icon-btn{border:1px solid var(--line);background:var(--bg2);border-radius:10px;width:34px;height:34px;display:grid;place-items:center}
+
+/* Hero */
+.hero{padding:56px 0 8px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1.q{font-family:var(--display);font-size:clamp(28px,4vw,42px);line-height:1.15;letter-spacing:-.025em;margin:10px 0 14px;font-weight:750;max-width:900px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:14px}
+.meta span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 11px}
+
+/* Verdict */
+.verdict{margin-top:32px;background:var(--card);border-radius:24px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden;position:relative}
+.verdict::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--win),color-mix(in srgb,var(--win) 40%,#22d3ee))}
+.v-grid{display:grid;grid-template-columns:1fr 220px;gap:32px;padding:34px 36px 28px}
+.v-label{display:inline-flex;align-items:center;gap:8px;color:var(--win);font-weight:750;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.v-label .dot{width:20px;height:20px;border-radius:50%;background:var(--win);color:var(--card);display:grid;place-items:center;font-size:12px}
+.v-answer{font-family:var(--display);font-size:clamp(26px,3.4vw,36px);font-weight:780;letter-spacing:-.02em;line-height:1.15;margin:12px 0 12px}
+.v-sum{font-size:17.5px;color:var(--ink2);margin:0;max-width:640px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.fact{border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;background:var(--bg)}
+.fact small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.ring{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.ring svg{width:150px;height:150px;transform:rotate(-90deg)}
+.ring .track{stroke:var(--line)} .ring .val{stroke:var(--win);transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.ring-c{position:relative;width:150px;height:150px}
+.ring-c .lbl{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring-c .lbl b{display:block;font-size:30px;font-weight:780;letter-spacing:-.02em}
+.ring-c .lbl span{font-size:12px;color:var(--muted);font-weight:650}
+.warnbar{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 14px;font-weight:650;font-size:14px;margin-bottom:20px}
+.flip{display:flex;gap:14px;align-items:flex-start;background:var(--warn-soft);border-top:1px solid var(--line);padding:16px 36px;font-size:15px}
+.flip .ic{flex:0 0 28px;height:28px;border-radius:8px;background:var(--warn);color:var(--card);display:grid;place-items:center;font-weight:800}
+.flip b{display:block;color:var(--warn);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+
+/* Sections */
+section.block{padding-top:64px}
+.sec-h{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.sec-h h2{font-family:var(--display);font-size:24px;letter-spacing:-.015em;margin:0;font-weight:750}
+.sec-h .num{font-size:13px;font-weight:700;color:var(--muted)}
+.sec-sub{color:var(--muted);margin:0 0 22px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* Map */
+.map{display:grid;gap:14px}
+.opt{display:grid;grid-template-columns:200px 1fr;align-items:center;gap:18px;padding:16px 20px}
+.opt.chosen{outline:2px solid var(--win);outline-offset:-2px}
+.opt .ol{font-weight:750;font-size:17px}
+.opt .ol small{display:block;font-size:12px;font-weight:700;color:var(--win);letter-spacing:.06em;text-transform:uppercase}
+.opt .ol small.minor{color:var(--muted)}
+.tokens{display:flex;flex-wrap:wrap;gap:10px}
+.token{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 5px;background:var(--bg);transition:opacity .2s,transform .2s}
+.av{width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 auto}
+.token .tn{font-weight:650;font-size:14px}
+.token .tn small{display:block;color:var(--muted);font-weight:500;font-size:12px;line-height:1.2}
+.empty{color:var(--muted);font-size:14px;font-style:italic}
+.note-vote{margin-top:12px;font-size:13px;color:var(--muted)}
+
+/* Reasons */
+.reasons{counter-reset:r;padding:8px 0}
+.reason{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px 24px;border-top:1px solid var(--line)}
+.reason:first-child{border-top:0}
+.reason .n{counter-increment:r;width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:750}
+.reason .n::before{content:counter(r)}
+.reason h3{margin:2px 0 4px;font-size:17px;letter-spacing:-.01em}
+.reason p{margin:0;color:var(--ink2);font-size:15px}
+.rmeta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;padding:3px 10px 3px 4px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);transition:opacity .2s;cursor:default}
+.chip .av{width:18px;height:18px;font-size:10px}
+.cite{font-size:12px;font-weight:700;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.cite:hover{color:var(--ink);border-color:var(--ink)}
+
+/* Lenses */
+.lenses{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.lens{padding:22px;display:flex;flex-direction:column;position:relative;overflow:hidden;transition:opacity .2s,transform .2s}
+.lens::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c)}
+.lh{display:flex;align-items:center;gap:12px}
+.lh .av{width:40px;height:40px;font-size:16px}
+.lh .nm{font-weight:750;font-size:16px}
+.lh .fc{font-size:13px;color:var(--muted);line-height:1.3}
+.stance{margin-left:auto;font-size:11.5px;font-weight:750;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.stance.agree{background:var(--win-soft);color:var(--win)}
+.stance.dissent{background:var(--lose-soft);color:var(--lose)}
+.said{margin:18px 0 14px}
+.said small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.said div{font-family:var(--display);font-size:22px;font-weight:760;letter-spacing:-.015em}
+.pm{display:grid;grid-template-columns:24px 1fr;gap:8px;font-size:14.5px;margin:10px 0;color:var(--ink2)}
+.pm .s{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:14px}
+.pm.plus .s{background:var(--win-soft);color:var(--win)}
+.pm.minus .s{background:var(--lose-soft);color:var(--lose)}
+.pm .by{display:block;margin-top:4px}
+.open{margin-top:auto;padding-top:16px}
+.open button{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;font-weight:650;font-size:14px;display:flex;justify-content:center;gap:8px}
+.open button:hover{border-color:var(--c);color:var(--c)}
+
+/* Disputes */
+.disputes{display:grid;gap:16px}
+.dispute{overflow:hidden}
+.dq{padding:16px 22px;font-weight:720;font-size:16.5px;display:flex;gap:10px;align-items:center}
+.dq .tagq{font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.vs{display:grid;grid-template-columns:1fr 44px 1fr;border-top:1px solid var(--line)}
+.side{padding:16px 22px;font-size:14.5px;color:var(--ink2);position:relative}
+.side.won{background:var(--win-soft)}
+.side .who{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:var(--c);font-size:13.5px}
+.side .who .av{width:22px;height:22px;font-size:11px}
+.side .res{margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--win)}
+.side .res.partial{color:var(--warn)}
+.vsx{display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--muted);border-left:1px solid var(--line);border-right:1px solid var(--line);background:var(--bg)}
+.ruling{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:14px 22px;border-top:1px solid var(--line);font-size:14.5px;background:var(--bg)}
+.ruling b{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+
+/* Process */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:8px}
+.step{padding:18px 20px;position:relative}
+.step+.step{border-left:1px dashed var(--line)}
+.step b{display:block;font-family:var(--display);font-size:34px;font-weight:780;letter-spacing:-.03em;line-height:1}
+.step span{display:block;font-size:14px;color:var(--muted);margin-top:6px}
+
+/* Sources */
+.sources{padding:6px 0;margin:0;list-style:none}
+.src{display:grid;grid-template-columns:36px 1fr auto;gap:14px;align-items:center;padding:14px 22px;border-top:1px solid var(--line)}
+.src:first-child{border-top:0}
+.src:target{background:var(--warn-soft)}
+.src .id{font-weight:750;color:var(--muted);font-size:14px}
+.src a{font-weight:650;text-decoration:none}
+.src a:hover{text-decoration:underline}
+.src .dom{display:block;font-size:13px;color:var(--muted)}
+.ver{font-size:11.5px;font-weight:750;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.ver.yes{background:var(--win-soft);color:var(--win)} .ver.no{background:var(--warn-soft);color:var(--warn)}
+
+/* Footer */
+footer{margin:72px 0 60px;padding-top:24px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--muted);font-size:14px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 9px;color:var(--ink)}
+.copy{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;font-size:13px}
+
+/* Drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--card);z-index:41;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 60px -20px rgba(0,0,0,.35)}
+.open-d .scrim{opacity:1;pointer-events:auto}
+.open-d .drawer{transform:none}
+.dh{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line);border-top:5px solid var(--c)}
+.dh .av{width:40px;height:40px;font-size:16px}
+.dh .x{margin-left:auto}
+.db{overflow:auto;padding:8px 24px 40px}
+.db h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
+.db p{margin:0 0 12px;color:var(--ink2)}
+.crit{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.crit .who{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--c);margin-bottom:6px;font-size:14px}
+.crit .who .av{width:22px;height:22px;font-size:11px}
+
+/* Focus highlighting */
+.dimmed [data-lens].fade{opacity:.28}
+
+/* Motion */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+
+/* Responsive */
+@media (max-width:760px){
+  .wrap{padding:0 18px}
+  .nav{display:none}
+  .v-grid{grid-template-columns:1fr;padding:26px 22px}
+  .ring{flex-direction:row;justify-content:flex-start}
+  .flip{padding:14px 22px}
+  .opt{grid-template-columns:1fr}
+  .vs{grid-template-columns:1fr}
+  .vsx{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px}
+  .flow{grid-template-columns:repeat(2,1fr)}
+  .step:nth-child(3){border-left:0}
+}
+@media print{
+  .bar,.open,.copy,.scrim,.drawer{display:none!important}
+  body{background:#fff}
+  .card,.verdict{box-shadow:none}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<script id="council-data" type="application/json">__COUNCIL_DATA__</script>
+
+<header class="bar">
+  <div class="wrap">
+    <div class="brand"><span class="logo">◆</span><span>Council</span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="ctrls">
+      <div class="seg" role="group" aria-label="Language">
+        <button data-lang="tr">TR</button><button data-lang="en">EN</button>
+      </div>
+      <button class="icon-btn" id="theme" aria-label="Theme">◐</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+
+<script>
+(() => {
+const D = JSON.parse(document.getElementById('council-data').textContent);
+
+const UI = {
+  tr: {
+    question:"Soru", verdict:"Karar", lenses:"bakış açısı", critiques:"eleştiri", verified:"doğrulanmış iddia",
+    confidence:"Güven", basis:"Dayandığı bilgiler", support:"Destekleyen", flip:"Kararı ne değiştirir?",
+    nav:{verdict:"Karar", map:"Pozisyonlar", why:"Neden", lenses:"Bakış açıları", disputes:"Anlaşmazlıklar", sources:"Kaynaklar"},
+    mapH:"Kim nerede durdu", mapSub:"Her bakış açısı soruyu bağımsız olarak cevapladı. Karar oy sayılarak değil, argümanlar tartılarak verildi.",
+    chosen:"Seçilen", notChosen:"Seçilmedi", nobody:"Bu seçeneği seçen olmadı",
+    whyH:"Kararı taşıyan gerekçeler", whySub:"Her gerekçenin hangi bakış açısından geldiği ve kaynağı.",
+    lensH:"Bakış açıları", lensSub:"Her biri sorunun tamamını kendi önceliğiyle cevapladı, sonra diğerlerini eleştirdi.",
+    agree:"Karara katılıyor", dissent:"Azınlık görüşü", said:"Cevabı", by:"bulan",
+    readFull:"Tam cevabı ve eleştirileri oku", fullAnswer:"Tam cevap", received:"Aldığı eleştiriler", focus:"Odak",
+    dispH:"Anlaşmazlıklar ve hükümler", dispSub:"Bakış açılarının ayrıştığı noktalar ve ana agent'ın neye göre karar verdiği.",
+    dispute:"Anlaşmazlık", ruling:"Hüküm", won:"Kabul edildi", partial:"Kısmen", lost:"",
+    procH:"Süreç", procS:["bağımsız cevap","eleştiri","doğrulanan iddia","karar"],
+    srcH:"Kaynaklar", srcSub:"Kararı etkileyen kaynaklar. ✓ işaretliler ana agent tarafından kontrol edildi.",
+    ver:"Doğrulandı", consensus:"Bütün bakış açıları aynı sonuca vardı; eleştiri turu atlandı.", simulated:"Bağımsız agent'lar kullanılamadı: bakış açılarını ana agent sırayla yazdı. Sonuç daha zayıf.", unver:"Doğrulanmadı", files:"Tam tartışma", copy:"Kopyala", copied:"Kopyalandı ✓", close:"Kapat"
+  },
+  en: {
+    question:"Question", verdict:"Verdict", lenses:"perspectives", critiques:"critiques", verified:"verified claims",
+    confidence:"Confidence", basis:"Based on", support:"Supported by", flip:"What would change this?",
+    nav:{verdict:"Verdict", map:"Positions", why:"Why", lenses:"Perspectives", disputes:"Disputes", sources:"Sources"},
+    mapH:"Where everyone stood", mapSub:"Each perspective answered independently. The verdict weighs arguments — it is not a vote count.",
+    chosen:"Chosen", notChosen:"Not chosen", nobody:"No perspective chose this",
+    whyH:"Reasons behind the verdict", whySub:"Where each reason came from, and its source.",
+    lensH:"Perspectives", lensSub:"Each answered the whole question by its own priority, then critiqued the others.",
+    agree:"Agrees with verdict", dissent:"Minority view", said:"Answer", by:"raised by",
+    readFull:"Read full answer and critiques", fullAnswer:"Full answer", received:"Critiques received", focus:"Focus",
+    dispH:"Disputes and rulings", dispSub:"Where perspectives split, and how the lead agent decided.",
+    dispute:"Dispute", ruling:"Ruling", won:"Accepted", partial:"Partly", lost:"",
+    procH:"Process", procS:["independent answers","critiques","verified claims","verdict"],
+    srcH:"Sources", srcSub:"Sources that shaped the verdict. ✓ marks ones the lead agent checked.",
+    ver:"Verified", consensus:"All perspectives reached the same answer; the critique round was skipped.", simulated:"Independent agents were unavailable: the lead agent wrote each perspective in turn. Treat the result as weaker.", unver:"Unverified", files:"Full debate", copy:"Copy", copied:"Copied ✓", close:"Close"
+  }
+};
+
+let lang = localStorage.getItem('council-lang') || D.meta.lang || 'tr';
+let theme = localStorage.getItem('council-theme') ||
+  (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t = o => esc(o == null ? '' : typeof o === 'string' ? o : (o[lang] ?? o.tr ?? o.en ?? ''));
+const u = () => UI[lang];
+const L = id => D.lenses.find(l => l.id === id);
+const O = id => D.options.find(o => o.id === id);
+const initial = l => (l.name[lang] || l.name.tr || '?').trim()[0].toUpperCase();
+const av = l => `<span class="av" style="--c:${l.color}">${esc(initial(l))}</span>`;
+const chip = id => { const l = L(id); return `<span class="chip" data-lens="${l.id}" style="--c:${l.color}">${av(l)}${t(l.name)}</span>`; };
+const domain = url => { try { return new URL(url).hostname.replace(/^www\./,''); } catch { return url; } };
+
+function render(){
+  const U = u(), v = D.verdict;
+  document.documentElement.lang = lang;
+  document.title = `Council · ${D.question[lang] || D.question.tr}`;
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+
+  document.getElementById('nav').innerHTML =
+    Object.entries(U.nav).map(([k, s]) => `<a href="#${k}">${s}</a>`).join('');
+
+  const supporters = D.lenses.filter(l => l.choice === v.option);
+  const C = 2 * Math.PI * 64, pct = Math.round(v.confidence.value * 100);
+
+  const hero = `
+  <div class="hero" id="verdict">
+    ${D.meta.mode === 'simulated' ? `<div class="warnbar">⚠ ${U.simulated}</div>` : ''}
+    <div class="eyebrow">${U.question}</div>
+    <h1 class="q">${t(D.question)}</h1>
+    <div class="meta">
+      <span>${esc(new Date(D.meta.date).toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-US', {day:'numeric', month:'long', year:'numeric'}))}</span>
+      <span>${D.lenses.length} ${U.lenses}</span>
+      <span>${D.meta.critiques} ${U.critiques}</span>
+      <span>${D.meta.verifiedClaims} ${U.verified}</span>
+    </div>
+    <div class="verdict reveal">
+      <div class="v-grid">
+        <div>
+          <div class="v-label"><span class="dot">✓</span>${U.verdict}</div>
+          <div class="v-answer">${t(v.answer)}</div>
+          <p class="v-sum">${t(v.summary)}</p>
+          <div class="facts">
+            <div class="fact"><small>${U.basis}</small>${(v.basis || []).map(b => `<div>${t(b.text)} <span style="color:var(--muted);font-size:13px">— ${t(b.from)}</span></div>`).join('')}</div>
+            <div class="fact"><small>${U.support}</small>
+              <span style="display:inline-flex;gap:6px;flex-wrap:wrap;margin-top:2px">${supporters.map(l => chip(l.id)).join('')}</span>
+              <span style="color:var(--muted);font-size:13px;margin-left:4px">${supporters.length}/${D.lenses.length}</span>
+            </div>
+          </div>
+        </div>
+        <div class="ring">
+          <div class="ring-c">
+            <svg viewBox="0 0 150 150"><circle class="track" cx="75" cy="75" r="64" fill="none" stroke-width="12"/>
+              <circle class="val" cx="75" cy="75" r="64" fill="none" stroke-width="12" stroke-linecap="round"
+                stroke-dasharray="${C}" stroke-dashoffset="${C}" data-target="${C * (1 - v.confidence.value)}"/></svg>
+            <div class="lbl"><div><b>${pct}%</b><span>${U.confidence}</span></div></div>
+          </div>
+          <div style="font-weight:700">${t(v.confidence.label)}</div>
+        </div>
+      </div>
+      <div class="flip"><span class="ic">⟳</span><div><b>${U.flip}</b>${t(v.flip)}</div></div>
+    </div>
+  </div>`;
+
+  const map = `
+  <section class="block reveal" id="map">
+    <div class="sec-h"><span class="num">01</span><h2>${U.mapH}</h2></div>
+    <p class="sec-sub">${U.mapSub}</p>
+    <div class="map">
+      ${D.options.map(o => {
+        const who = D.lenses.filter(l => l.choice === o.id), chosen = o.id === v.option;
+        return `<div class="card opt ${chosen ? 'chosen' : ''}">
+          <div class="ol"><small class="${chosen ? '' : 'minor'}">${chosen ? '✓ ' + U.chosen : U.notChosen}</small>${t(o.label)}</div>
+          <div class="tokens">${who.length ? who.map(l => `
+            <div class="token" data-lens="${l.id}">${av(l)}<div class="tn">${t(l.name)}<small>${t(l.answer)}</small></div></div>`).join('')
+            : `<span class="empty">${U.nobody}</span>`}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </section>`;
+
+  const why = `
+  <section class="block reveal" id="why">
+    <div class="sec-h"><span class="num">02</span><h2>${U.whyH}</h2></div>
+    <p class="sec-sub">${U.whySub}</p>
+    <div class="card reasons">
+      ${D.reasons.map(r => `
+      <div class="reason"><div class="n"></div><div>
+        <h3>${t(r.title)}</h3><p>${t(r.detail)}</p>
+        <div class="rmeta">${r.lenses.map(chip).join('')}${(r.sources || []).map(s => `<a class="cite" href="#src-${s}">[${s}]</a>`).join('')}</div>
+      </div></div>`).join('')}
+    </div>
+  </section>`;
+
+  const lenses = `
+  <section class="block reveal" id="lenses">
+    <div class="sec-h"><span class="num">03</span><h2>${U.lensH}</h2></div>
+    <p class="sec-sub">${U.lensSub}</p>
+    <div class="lenses">
+      ${D.lenses.map(l => {
+        const agree = l.choice === v.option, wb = l.weakness && L(l.weakness.by);
+        return `<article class="card lens" data-lens="${l.id}" style="--c:${l.color}">
+          <div class="lh">${av(l)}<div><div class="nm">${t(l.name)}</div><div class="fc">${t(l.focus)}</div></div>
+            <span class="stance ${agree ? 'agree' : 'dissent'}">${agree ? U.agree : U.dissent}</span></div>
+          <div class="said"><small>${U.said}</small><div>${t(l.answer)}</div></div>
+          <div class="pm plus"><span class="s">+</span><div>${t(l.strongest)}</div></div>
+          ${l.weakness ? `<div class="pm minus"><span class="s">−</span><div>${t(l.weakness.text)}<span class="by">${wb ? chip(wb.id) : ''}</span></div></div>` : ''}
+          <div class="open"><button data-open="${l.id}">${U.readFull} →</button></div>
+        </article>`;
+      }).join('')}
+    </div>
+  </section>`;
+
+  const disputes = `
+  <section class="block reveal" id="disputes">
+    <div class="sec-h"><span class="num">04</span><h2>${U.dispH}</h2></div>
+    <p class="sec-sub">${U.dispSub}</p>
+    <div class="disputes">
+      ${D.disputes.length ? '' : `<div class="card" style="padding:18px 22px">${U.consensus}</div>`}
+      ${D.disputes.map(d => {
+        const side = s => { const l = L(s.lens);
+          return `<div class="side ${s.result === 'won' ? 'won' : ''}" data-lens="${l.id}" style="--c:${l.color}">
+            <div class="who">${av(l)}${t(l.name)}${s.result === 'won' ? `<span class="res">✓ ${U.won}</span>` : s.result === 'partial' ? `<span class="res partial">◐ ${U.partial}</span>` : ''}</div>
+            ${t(s.claim)}</div>`; };
+        return `<div class="card dispute">
+          <div class="dq"><span class="tagq">${U.dispute}</span>${t(d.topic)}</div>
+          <div class="vs">${side(d.sides[0])}<div class="vsx">VS</div>${side(d.sides[1])}</div>
+          <div class="ruling"><b>${U.ruling}</b><div>${t(d.ruling)}</div></div>
+        </div>`;
+      }).join('')}
+    </div>
+  </section>`;
+
+  const proc = `
+  <section class="block reveal">
+    <div class="sec-h"><span class="num">05</span><h2>${U.procH}</h2></div>
+    <div class="card flow">
+      ${[D.lenses.length, D.meta.critiques, D.meta.verifiedClaims, 1].map((n, i) => `<div class="step"><b>${n}</b><span>${U.procS[i]}</span></div>`).join('')}
+    </div>
+  </section>`;
+
+  const sources = `
+  <section class="block reveal" id="sources">
+    <div class="sec-h"><span class="num">06</span><h2>${U.srcH}</h2></div>
+    <p class="sec-sub">${U.srcSub}</p>
+    <ol class="card sources">
+      ${D.sources.map(s => `<li class="src" id="src-${s.id}"><span class="id">[${s.id}]</span>
+        <div><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a><span class="dom">${esc(domain(s.url))}</span></div>
+        <span class="ver ${s.verified ? 'yes' : 'no'}">${s.verified ? '✓ ' + U.ver : U.unver}</span></li>`).join('')}
+    </ol>
+  </section>`;
+
+  const foot = `<footer><span>${U.files}:</span><code id="path">${esc(D.meta.folder)}</code><button class="copy" id="copy">${U.copy}</button></footer>`;
+
+  document.getElementById('app').innerHTML = hero + map + why + lenses + disputes + proc + sources + foot;
+  animate();
+  document.querySelectorAll('#app .hero[id], #app section[id]').forEach(s => spy.observe(s));
+}
+
+function animate(){
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.08});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  requestAnimationFrame(() => setTimeout(() => {
+    const c = document.querySelector('.ring .val'); if (c) c.style.strokeDashoffset = c.dataset.target;
+  }, 150));
+}
+
+function openDrawer(id){
+  const l = L(id), U = u();
+  const dr = document.getElementById('drawer');
+  dr.style.setProperty('--c', l.color);
+  dr.innerHTML = `
+    <div class="dh">${av(l)}<div><div style="font-weight:750;font-size:18px">${t(l.name)}</div>
+      <div style="color:var(--muted);font-size:13px">${U.focus}: ${t(l.focus)}</div></div>
+      <button class="icon-btn x" id="close" aria-label="${U.close}">✕</button></div>
+    <div class="db">
+      <h4>${U.said}</h4><div style="font-size:22px;font-weight:760">${t(l.answer)}</div>
+      <h4>${U.fullAnswer}</h4>${(l.full[lang] || l.full.tr).map(p => `<p>${esc(p)}</p>`).join('')}
+      <h4>${U.received}</h4>
+      ${(l.received || []).map(c => { const b = L(c.by); return `<div class="crit" style="--c:${b.color}">
+        <div class="who">${av(b)}${t(b.name)}</div>
+        <div class="pm plus"><span class="s">+</span><div>${t(c.plus)}</div></div>
+        <div class="pm minus"><span class="s">−</span><div>${t(c.minus)}</div></div></div>`; }).join('')}
+    </div>`;
+  document.body.classList.add('open-d');
+  dr.setAttribute('aria-hidden', 'false');
+  document.getElementById('close').focus();
+}
+function closeDrawer(){ document.body.classList.remove('open-d'); document.getElementById('drawer').setAttribute('aria-hidden','true'); }
+
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (o) return openDrawer(o.dataset.open);
+  if (e.target.id === 'scrim' || e.target.closest('#close')) return closeDrawer();
+  const lb = e.target.closest('[data-lang]');
+  if (lb){ lang = lb.dataset.lang; localStorage.setItem('council-lang', lang); render(); return; }
+  if (e.target.closest('#theme')){ theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(); return; }
+  if (e.target.id === 'copy'){
+    navigator.clipboard?.writeText(D.meta.folder);
+    e.target.textContent = u().copied; setTimeout(() => e.target.textContent = u().copy, 1500);
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+// Hover a lens anywhere → highlight it everywhere
+document.addEventListener('mouseover', e => {
+  const el = e.target.closest('[data-lens]'); if (!el || el.closest('.drawer')) return;
+  const id = el.dataset.lens;
+  document.body.classList.add('dimmed');
+  document.querySelectorAll('#app [data-lens]').forEach(x => x.classList.toggle('fade', x.dataset.lens !== id));
+});
+document.addEventListener('mouseout', e => {
+  if (e.target.closest('[data-lens]') && !e.relatedTarget?.closest?.('[data-lens]')){
+    document.body.classList.remove('dimmed');
+    document.querySelectorAll('#app .fade').forEach(x => x.classList.remove('fade'));
+  }
+});
+
+// Active section in nav
+const spy = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+}), {rootMargin:'-40% 0px -55% 0px'});
+
+function applyTheme(){
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem('council-theme', theme);
+  document.getElementById('theme').textContent = theme === 'dark' ? '☀' : '☾';
+}
+
+applyTheme();
+render();
+})();
+</script>
+</body>
+</html>
