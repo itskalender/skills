@@ -19,4 +19,3 @@ Single source of truth for my skills. This repo is a Claude plugin marketplace.
 | `pitch-me` | `chat-skills`   | Get familiar with a topic fast                               |
 | `teach-me` | `chat-skills`   | Learn the essentials of a topic from zero, as a lesson       |
 | `council`  | `shared-skills` | Independent agents debate a question and rule on one verdict |
-| `distill`  | `shared-skills` | Remove the noise from a text, keep all the information       |
