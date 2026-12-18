@@ -1,0 +1,14 @@
+{
+  "name": "kalender-skills",
+  "displayName": "kalender-skills",
+  "description": "Kalender's agent skills for everyday work: engineering, learning, and more.",
+  "author": {
+    "name": "Kalender",
+    "url": "https://github.com/itskalender"
+  },
+  "homepage": "https://github.com/itskalender/skills",
+  "repository": "https://github.com/itskalender/skills",
+  "license": "MIT",
+  "keywords": ["skills", "engineering", "learning", "productivity"],
+  "skills": ["./skills/learning/pitch-me", "./skills/learning/teach-me"]
+}
